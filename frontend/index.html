@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>IndiAI - Professional AI Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-html.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-php.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/showdown@2.1.0/dist/showdown.min.js"></script>
+  <style>
+    :root {
+      --primary-color: #667eea;
+      --secondary-color: #f093fb;
+      --accent-color: #3b82f6;
+      --success-color: #10b981;
+      --error-color: #ef4444;
+      --warning-color: #f59e0b;
+      --info-color: #3b82f6;
+      
+      --bg-primary: #0f0f23;
+      --bg-secondary: #1a1a2e;
+      --bg-tertiary: #16213e;
+      --bg-chat: #0e3460;
+      
+      --text-primary: #ffffff;
+      --text-secondary: #a1a1aa;
+      --text-tertiary: #6b7280;
+      
+      --border-color: #374151;
+      --border-light: rgba(255, 255, 255, 0.08);
+      
+      --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.15);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.2);
+      --shadow-lg: 0 12px 30px rgba(0, 0, 0, 0.3);
+      --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.35);
+      
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 1rem;
+      line-height: 1.6;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(120, 219, 226, 0.2) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Header Styles */
+    .header {
+      background: rgba(26, 26, 46, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .header-brand h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header-brand .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header-brand .logo::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+      transform: rotate(45deg);
+      transition: transform 0.6s;
+    }
+
+    .header-brand .logo:hover::before {
+      transform: rotate(45deg) translate(100%, 100%);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .header-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-primary);
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .header-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-btn:active {
+      transform: translateY(-1px) scale(0.98);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-btn:focus {
+      outline: 2px solid var(--accent-color);
+      outline-offset: 2px;
+    }
+
+    /* Main Layout */
+    .main-container {
+      height: calc(100vh - 80px);
+      display: flex;
+      flex-direction: column;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+      position: relative;
+    }
+
+    .chat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: rgba(14, 52, 96, 0.3);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-xl);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      backdrop-filter: blur(20px);
+      transform: translateY(0);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .chat-container:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+      padding-bottom: 140px; /* FIXED: Prevent overlap with input */
+      scroll-behavior: smooth;
+    }
+
+    .chat-messages::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chat-messages::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: rgba(59, 130, 246, 0.5);
+      border-radius: 3px;
+    }
+
+    /* Message Styles */
+    .message-wrapper {
+      margin-bottom: 1.5rem;
+      animation: messageEnter 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* User Message - Right Aligned Bubble */
+    .user-message-right {
+      display: flex;
+      justify-content: flex-end;
+      width: 100%;
+      padding-right: 1rem;
+    }
+
+    .user-message-right .message {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+      max-width: 65%;
+      width: fit-content;
+      flex-direction: row-reverse;
+    }
+
+    /* Assistant Message - Centered Transparent Bubble */
+    .assistant-message-box {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      padding: 0 1rem;
+    }
+
+    .assistant-message-box .message {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      align-items: flex-start;
+      max-width: 800px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.25rem;
+      background: rgba(102, 126, 234, 0.05);
+      border: 1px solid rgba(102, 126, 234, 0.15);
+      border-radius: 12px;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+
+    @keyframes messageEnter {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .message {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }
+
+    .message.user {
+      flex-direction: row-reverse;
+    }
+
+    .message-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.875rem;
+      flex-shrink: 0;
+      margin-top: 0.25rem;
+    }
+
+    .message.user .message-avatar {
+      background: var(--secondary-gradient);
+      color: white;
+    }
+
+    .message.bot .message-avatar {
+      background: var(--primary-gradient);
+      color: white;
+    }
+
+    .message-content {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .message-bubble {
+      padding: 0.875rem 1.125rem;
+      border-radius: var(--radius-lg);
+      position: relative;
+      word-wrap: break-word;
+      line-height: 1.6;
+      overflow-wrap: break-word;
+    }
+
+    .message.user .message-bubble {
+      background: rgba(102, 126, 234, 0.15);
+      border: none;
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .message.bot .message-bubble {
+      background: rgba(26, 26, 46, 0.7);
+      border: none;
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow-sm);
+    }
+    
+    /* FIXED & ENHANCED: Proper Markdown Styling */
+    .message-text {
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .message-text h1, .message-text h2, .message-text h3 {
+      font-weight: 600;
+      margin: 1.2em 0 0.6em 0;
+      color: var(--text-primary);
+    }
+
+    .message-text h1 { font-size: 1.4em; }
+    .message-text h2 { font-size: 1.2em; }
+    .message-text h3 { font-size: 1.05em; }
+
+    .message-text p {
+      margin-bottom: 1em;
+      line-height: 1.6;
+    }
+
+    .message-text strong {
+      font-weight: 600;
+      color: var(--accent-color);
+    }
+
+    .message-text em {
+      font-style: italic;
+      color: var(--text-secondary);
+    }
+
+    /* FIXED & ENHANCED: Code Block Styling */
+    .message-text pre {
+      position: relative;
+      background: rgba(15, 15, 35, 0.95) !important;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      font-family: 'Fira Code', 'Courier New', monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      margin: 1rem 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .message-text pre code {
+      background: transparent !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+      font-size: inherit !important;
+    }
+
+    /* Inline code */
+    .message-text code:not(pre code) {
+      background: rgba(59, 130, 246, 0.1);
+      color: var(--accent-color);
+      padding: 0.2em 0.4em;
+      border-radius: 4px;
+      font-family: 'Fira Code', 'Courier New', monospace;
+      font-size: 0.85em;
+      border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+
+    /* Copy button for code blocks */
+    .code-block-container {
+      position: relative;
+    }
+
+    .copy-code-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--text-secondary);
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.75rem;
+      transition: all 0.2s ease;
+      opacity: 0.7;
+    }
+
+    .copy-code-btn:hover {
+      background: rgba(59, 130, 246, 0.2);
+      color: var(--text-primary);
+      opacity: 1;
+    }
+
+    .copy-code-btn.copied {
+      background: var(--success-color);
+      color: white;
+    }
+
+    .message-text ul, .message-text ol {
+      margin: 1rem 0 1rem 2rem;
+      padding-left: 0;
+    }
+
+    .message-text li {
+      margin-bottom: 0.5em;
+      line-height: 1.6;
+    }
+
+    .message-text ul li {
+      list-style-type: disc;
+    }
+
+    .message-text ol li {
+      list-style-type: decimal;
+    }
+
+    .message-text blockquote {
+      border-left: 4px solid var(--accent-color);
+      padding-left: 1rem;
+      margin: 1rem 0;
+      font-style: italic;
+      color: var(--text-secondary);
+      background: rgba(59, 130, 246, 0.05);
+      padding: 1rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    .message-text table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .message-text th, .message-text td {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .message-text th {
+      background: rgba(102, 126, 234, 0.15);
+      font-weight: 600;
+    }
+
+    .message-text img {
+        max-width: 100%;
+        height: auto;
+        border-radius: var(--radius-md);
+        margin: 1rem 0;
+        box-shadow: var(--shadow-md);
+    }
+
+    .message-text a {
+        color: var(--accent-color);
+        text-decoration: underline;
+        word-break: break-all;
+        transition: color 0.2s ease;
+    }
+
+    .message-text a:hover {
+        color: #60a5fa;
+    }
+
+    .message-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 0.375rem;
+      padding: 0 0.25rem;
+    }
+
+    .message.user .message-meta {
+      justify-content: flex-end;
+    }
+
+    .message.bot .message-meta {
+      justify-content: flex-start;
+    }
+
+    /* Message Tools */
+    .message-tools {
+      display: flex;
+      gap: 0.25rem;
+      opacity: 0;
+      transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: translateY(4px);
+      pointer-events: none;
+    }
+    .message.bot:hover .message-tools {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .tool-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: var(--text-secondary);
+      padding: 0.375rem 0.5rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tool-btn:hover {
+      background: rgba(102, 126, 234, 0.2);
+      color: var(--accent-color);
+      transform: scale(1.1);
+    }
+
+    .tool-btn:active {
+      transform: scale(0.95);
+    }
+
+    .tool-btn.active {
+      background: var(--success-color);
+      color: white;
+    }
+
+    .tool-btn.speaking {
+      background: var(--error-color);
+      color: white;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    /* Typing Indicator - Matches AI Message Structure */
+    .typing-indicator-wrapper {
+      margin-bottom: 1.5rem;
+      animation: messageEnter 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      justify-content: flex-start;
+      width: 100%;
+    }
+
+    .typing-indicator-message {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+      max-width: 68%;
+      width: fit-content;
+    }
+
+    .typing-indicator-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary-gradient);
+      color: white;
+      font-weight: 600;
+      font-size: 0.875rem;
+      flex-shrink: 0;
+      margin-top: 0.25rem;
+    }
+
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.875rem 1.125rem;
+      background: rgba(26, 26, 46, 0.7);
+      border: none;
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .typing-text {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      animation: typingTextFade 2s ease-in-out infinite;
+      letter-spacing: 0.3px;
+    }
+
+    @keyframes typingTextFade {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes typingEnter {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .typing-dots {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--accent-color);
+      border-radius: 50%;
+      animation: typingDot 1.4s infinite ease-in-out;
+      box-shadow: 0 0 8px rgba(59, 130, 246, 0.5);
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typingDot {
+      0%, 80%, 100% { 
+        transform: scale(0.8) translateY(0);
+        opacity: 0.5;
+      }
+      40% { 
+        transform: scale(1.3) translateY(-8px);
+        opacity: 1;
+      }
+    }
+
+    /* Floating Input Area */
+    .input-area {
+      position: absolute;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 3rem);
+      max-width: 800px;
+      z-index: 10;
+    }
+
+    .attachments-area {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      min-height: 0;
+    }
+
+    .attachment-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.875rem;
+      background: rgba(102, 126, 234, 0.2);
+      border: 1px solid rgba(102, 126, 234, 0.4);
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .attachment-chip-icon {
+      font-size: 0.875rem;
+      color: var(--accent-color);
+    }
+
+    .attachment-chip-name {
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.85rem;
+    }
+
+    .attachment-chip-remove {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 0;
+      font-size: 1rem;
+      line-height: 1;
+      transition: color 0.2s;
+    }
+
+    .attachment-chip-remove:hover {
+      color: var(--error-color);
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .input-container {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.75rem;
+      background: rgba(26, 26, 46, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-xl);
+      padding: 1rem;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+      overflow: visible;
+      position: relative;
+    }
+
+    .input-container:focus-within {
+      box-shadow: var(--shadow-xl), 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .input-field {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 1rem;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+      min-height: 24px;
+      max-height: 120px;
+      font-family: inherit;
+    }
+
+    .input-field::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .input-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .action-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-secondary);
+      padding: 0.75rem;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      font-size: 1.125rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+    }
+
+    .action-btn:hover {
+      background: rgba(102, 126, 234, 0.15);
+      color: var(--accent-color);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .action-btn:active {
+      transform: translateY(0) scale(0.96);
+      background: rgba(102, 126, 234, 0.25);
+    }
+
+    .action-btn:focus {
+      outline: 2px solid var(--accent-color);
+      outline-offset: 2px;
+    }
+
+    .action-btn.recording {
+      background: var(--error-color);
+      color: white;
+      border-color: var(--error-color);
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+    }
+
+    @keyframes pulseRecord {
+      0%, 100% { 
+        transform: scale(1) translateY(0px);
+        box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+      }
+      50% { 
+        transform: scale(1.05) translateY(-2px);
+        box-shadow: 0 0 30px rgba(239, 68, 68, 0.6);
+      }
+    }
+
+    .send-btn {
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 0.8rem 1.6rem;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .send-btn:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .send-btn:active {
+      transform: translateY(-1px) scale(0.97);
+      box-shadow: var(--shadow-md);
+    }
+
+    .send-btn:focus {
+      outline: 2px solid var(--accent-color);
+      outline-offset: 2px;
+    }
+
+    .send-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Status Messages */
+    .status-message {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      background: rgba(26, 26, 46, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--text-primary);
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      backdrop-filter: blur(20px);
+      box-shadow: var(--shadow-lg);
+      z-index: 1000;
+      animation: slideIn 0.3s ease-out;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-message.success { border-color: var(--success-color); }
+    .status-message.error { border-color: var(--error-color); }
+    .status-message.warning { border-color: var(--warning-color); }
+    .status-message.info { border-color: var(--info-color); }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(100%);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Light Theme */
+    body.light {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8fafc;
+      --bg-tertiary: #f1f5f9;
+      --bg-chat: rgba(59, 130, 246, 0.05);
+      
+      --text-primary: #1f2937;
+      --text-secondary: #6b7280;
+      
+      --border-color: #e5e7eb;
+    }
+
+    body.light::before {
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.1) 0%, transparent 50%);
+    }
+
+    body.light .header {
+      background: rgba(248, 250, 252, 0.95);
+      border-bottom-color: var(--border-color);
+    }
+
+    body.light .chat-container {
+      background: rgba(255, 255, 255, 0.9);
+      border-color: var(--border-color);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
+    }
+
+    body.light .chat-container:hover {
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
+    }
+
+    body.light .message.user .message-bubble {
+      background: rgba(59, 130, 246, 0.1);
+      border-color: rgba(59, 130, 246, 0.2);
+    }
+
+    body.light .message.bot .message-bubble {
+      background: rgba(248, 250, 252, 0.8);
+      border-color: var(--border-color);
+    }
+
+    body.light .assistant-message-box .message {
+      background: rgba(59, 130, 246, 0.03);
+      border-color: rgba(59, 130, 246, 0.12);
+    }
+
+    body.light .typing-indicator {
+      background: rgba(248, 250, 252, 0.8);
+      border: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    body.light .typing-text {
+      color: var(--text-primary);
+    }
+
+    body.light .typing-dot {
+      background: var(--accent-color);
+      box-shadow: 0 0 8px rgba(59, 130, 246, 0.4);
+    }
+
+    body.light .attachment-chip {
+      background: rgba(59, 130, 246, 0.15);
+      border-color: rgba(59, 130, 246, 0.3);
+      color: var(--text-primary);
+    }
+
+    body.light .attachment-chip-remove:hover {
+      color: var(--error-color);
+    }
+    
+    body.light .message-text pre {
+      background: rgba(15, 15, 35, 0.95) !important;
+      border-color: rgba(0, 0, 0, 0.1);
+    }
+
+    body.light .message-text code:not(pre code) {
+      background: rgba(59, 130, 246, 0.1);
+      border-color: rgba(59, 130, 246, 0.2);
+    }
+
+    body.light .message-text blockquote {
+      background: rgba(59, 130, 246, 0.05);
+    }
+    
+    body.light .message.bot .message-tools {
+      opacity: 1;
+    }
+    
+    body.light .tool-btn {
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--text-secondary);
+    }
+    body.light .tool-btn:hover {
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    body.light .typing-indicator {
+      background: rgba(248, 250, 252, 0.9);
+      border-color: var(--border-color);
+    }
+
+    body.light .input-container {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: rgba(0, 0, 0, 0.1);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    body.light .input-container:focus-within {
+      border-color: var(--border-accent);
+      box-shadow: 0 10px 40px rgba(59, 130, 246, 0.2), 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    body.light .action-btn {
+      background: rgba(59, 130, 246, 0.1);
+      border-color: rgba(59, 130, 246, 0.2);
+      color: #6b7280;
+    }
+
+    body.light .action-btn:hover {
+      background: rgba(59, 130, 246, 0.15);
+      color: var(--text-accent);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .main-container {
+        padding: 1rem 0.5rem;
+      }
+      
+      .header {
+        padding: 1rem;
+      }
+      
+      .chat-messages {
+        padding: 1rem;
+        padding-bottom: 120px;
+      }
+      
+      .user-message-right .message {
+        max-width: 85%;
+      }
+
+      .assistant-message-box .message {
+        max-width: 100%;
+        padding: 1rem;
+      }
+
+      .message-bubble {
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+      }
+
+      .typing-indicator-message {
+        max-width: 85%;
+      }
+      
+      .input-area {
+        width: calc(100% - 1rem);
+        bottom: 1rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .user-message-right .message {
+        max-width: 90%;
+      }
+
+      .assistant-message-box .message {
+        max-width: 100%;
+        padding: 0.875rem;
+      }
+
+      .typing-indicator-message {
+        max-width: 90%;
+      }
+
+      .message-bubble {
+        padding: 0.75rem 0.875rem;
+        font-size: 0.875rem;
+      }
+
+      .message-avatar,
+      .typing-indicator-avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 0.75rem;
+      }
+
+      .message {
+        gap: 0.5rem;
+      }
+
+      .typing-indicator-message {
+        gap: 0.5rem;
+      }
+    }
+
+    /* Hidden file input */
+    #imageInput {
+      display: none;
+    }
+
+    /* Welcome Message */
+    .welcome-message {
+      text-align: center;
+      padding: 3rem 1rem;
+      opacity: 0.7;
+    }
+
+    .welcome-message h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .welcome-message p {
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    /* Error States */
+    .error-message {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: var(--error-color);
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      margin: 1rem 0;
+    }
+  </style>
+</head>
+<body class="dark">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-brand">
+      <div class="logo">
+        <i class="fas fa-brain"></i>
+      </div>
+      <div>
+        <h1>IndiAI</h1>
+        <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: -4px;">Professional AI Assistant</div>
+      </div>
+    </div>
+    <div class="header-controls">
+      <button class="header-btn" onclick="clearChat()">
+        <i class="fas fa-broom"></i>
+        <span>Clear Chat</span>
+      </button>
+      <button class="header-btn" onclick="toggleTheme()" id="themeButton">
+        <i class="fas fa-sun" id="themeIcon"></i>
+        <span id="themeText">Light Mode</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="main-container">
+    <div class="chat-container">
+      <div class="chat-messages" id="chatMessages">
+        <div class="welcome-message">
+          <h2>Welcome to IndiAI</h2>
+          <p>Your intelligent assistant is ready to help. Ask me anything!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Input Area -->
+    <div class="input-area">
+      <!-- Attachments Display -->
+      <div id="attachmentsArea" class="attachments-area"></div>
+      
+      <!-- Modern Pill-Shaped Input Container -->
+      <div class="input-container">
+        <!-- Left Section: Mode Selector -->
+        <div class="relative z-50">
+          <button id="modeBadge" class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-purple-500/20 to-blue-500/20 border border-purple-500/30 hover:border-purple-500/60 text-sm font-medium text-purple-300 transition-all duration-200 hover:shadow-lg hover:shadow-purple-500/20 cursor-pointer whitespace-nowrap" title="Click to manually select mode">
+            <i id="modeIcon" class="fas fa-comment text-base"></i>
+            <span id="modeLabel" class="hidden sm:inline">Auto</span>
+            <i class="fas fa-chevron-down text-xs opacity-60 transition-transform duration-300" id="chevronIcon"></i>
+          </button>
+          
+          <!-- Dropdown Menu -->
+          <div id="modeDropdown" class="absolute left-0 top-full mt-2 w-56 bg-slate-900/98 border border-purple-500/40 rounded-xl shadow-2xl backdrop-blur-md hidden py-3 overflow-hidden transition-all duration-300 opacity-0 translate-y-[-10px] z-[9999]" style="will-change: opacity, transform;">
+            <div class="space-y-1 px-2">
+              <button onclick="setManualMode('chat')" class="w-full px-4 py-3 text-left hover:bg-purple-500/30 transition-all duration-200 rounded-lg flex items-center gap-3 text-white hover:text-purple-200 group">
+                <i class="fas fa-comment text-lg group-hover:scale-110 transition-transform inline-block"></i>
+                <div class="flex-1">
+                  <div class="font-medium">Chat</div>
+                  <div class="text-xs text-gray-400">General conversation</div>
+                </div>
+              </button>
+              <button onclick="setManualMode('code_assistant')" class="w-full px-4 py-3 text-left hover:bg-purple-500/30 transition-all duration-200 rounded-lg flex items-center gap-3 text-white hover:text-purple-200 group">
+                <i class="fas fa-code text-lg group-hover:scale-110 transition-transform inline-block"></i>
+                <div class="flex-1">
+                  <div class="font-medium">Code Assistant</div>
+                  <div class="text-xs text-gray-400">Debug & programming</div>
+                </div>
+              </button>
+              <button onclick="setManualMode('document_analysis')" class="w-full px-4 py-3 text-left hover:bg-purple-500/30 transition-all duration-200 rounded-lg flex items-center gap-3 text-white hover:text-purple-200 group">
+                <i class="fas fa-file-alt text-lg group-hover:scale-110 transition-transform inline-block"></i>
+                <div class="flex-1">
+                  <div class="font-medium">Document</div>
+                  <div class="text-xs text-gray-400">Analyze & summarize</div>
+                </div>
+              </button>
+              <button onclick="setManualMode('image_ocr')" class="w-full px-4 py-3 text-left hover:bg-purple-500/30 transition-all duration-200 rounded-lg flex items-center gap-3 text-white hover:text-purple-200 group">
+                <i class="fas fa-image text-lg group-hover:scale-110 transition-transform inline-block"></i>
+                <div class="flex-1">
+                  <div class="font-medium">Image OCR</div>
+                  <div class="text-xs text-gray-400">Extract text from images</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Middle Section: Text Input -->
+        <textarea 
+          id="userInput" 
+          class="input-field" 
+          placeholder="Type your message here..."
+          rows="1"
+          onkeydown="handleKeyDown(event)"
+          oninput="autoResize(this)"
+        ></textarea>
+        
+        <!-- Right Section: Action Buttons -->
+        <div class="input-actions">
+          <button class="action-btn" id="micButton" onclick="toggleSpeechRecognition()" title="Voice Input">
+            <i class="fas fa-microphone"></i>
+          </button>
+          <button class="action-btn" onclick="triggerImageUpload()" title="Attach File">
+            <i class="fas fa-paperclip"></i>
+          </button>
+          <input type="file" id="imageInput" multiple accept="*/*" onchange="handleImageUpload(event)">
+          
+          <button class="send-btn" id="sendButton" onclick="sendMessage()">
+            <i class="fas fa-arrow-up send-icon"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // == API Configuration ==
+    const AppConfig = {
+      apiBaseUrl: 'http://127.0.0.1:5000/api'
+    };
+
+    // == Application State and DOM Elements ==
+    const AppState = {
+      isRecording: false,
+      isProcessing: false,
+      recognition: null,
+      messageHistory: [],
+      currentTheme: localStorage.getItem('theme') || 'dark',
+      showdownConverter: null,
+      currentSpeech: null,
+      speakingMessageId: null,
+      attachedFiles: [], // Store array of attached files
+      currentMode: 'chat', // Track current mode
+      autoMode: true // Enable auto-detection by default
+    };
+
+    const elements = {
+      chatMessages: document.getElementById('chatMessages'),
+      userInput: document.getElementById('userInput'),
+      sendButton: document.getElementById('sendButton'),
+      micButton: document.getElementById('micButton'),
+      imageInput: document.getElementById('imageInput'),
+      themeButton: document.getElementById('themeButton'),
+      themeIcon: document.getElementById('themeIcon'),
+      themeText: document.getElementById('themeText'),
+      attachmentsArea: document.getElementById('attachmentsArea')
+    };
+
+    // Initialize Showdown converter safely
+    function initializeShowdown() {
+      try {
+        if (window.showdown) {
+          AppState.showdownConverter = new showdown.Converter({
+            tables: true,
+            strikethrough: true,
+            tasklists: true,
+            ghCodeBlocks: true,
+            simpleLineBreaks: true,
+            requireSpaceBeforeHeadingText: true
+          });
+        } else {
+          console.warn('Showdown not loaded, using fallback');
+          AppState.showdownConverter = {
+            makeHtml: (text) => text.replace(/\n/g, '<br>')
+          };
+        }
+      } catch (error) {
+        console.error('Showdown initialization failed:', error);
+        AppState.showdownConverter = {
+          makeHtml: (text) => text.replace(/\n/g, '<br>')
+        };
+      }
+    }
+
+    // == Utility Functions ==
+    const Utils = {
+      /** Generates a unique ID for a message. */
+      generateId: () => `msg-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      
+      /** Formats a Date object to a time string. */
+      formatTime: (date = new Date()) => date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      
+      /** Shows a temporary status message to the user. */
+      showStatus: (message, type = 'info') => {
+        const statusEl = document.createElement('div');
+        statusEl.className = `status-message ${type}`;
+        statusEl.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'exclamation' : 'info'}-circle"></i><span>${message}</span>`;
+        document.body.appendChild(statusEl);
+        setTimeout(() => statusEl.remove(), 3000);
+      },
+
+      /** Sets the processing state and updates the UI accordingly. */
+      setProcessingState: (isProcessing) => {
+        AppState.isProcessing = isProcessing;
+        elements.userInput.disabled = isProcessing;
+        elements.sendButton.disabled = isProcessing;
+        elements.micButton.disabled = isProcessing;
+        elements.userInput.placeholder = isProcessing ? 'IndiAI is thinking...' : AppState.attachedFile ? `File attached: ${AppState.attachedFileName}. Type your question...` : 'Type your message here...';
+      },
+
+      /** Copy text to clipboard with better feedback */
+      copyToClipboard: async (text, button) => {
+        try {
+          await navigator.clipboard.writeText(text);
+          const originalHTML = button.innerHTML;
+          button.innerHTML = '<i class="fas fa-check"></i>';
+          button.classList.add('copied');
+          setTimeout(() => {
+            button.innerHTML = originalHTML;
+            button.classList.remove('copied');
+          }, 2000);
+          Utils.showStatus('Copied to clipboard!', 'success');
+        } catch (err) {
+          Utils.showStatus('Failed to copy text', 'error');
+        }
+      }
+    };
+
+    // Clean AI response function
+    const cleanAIResponse = (text) => {
+      if (!text) return "";
+      
+      // Remove special tokens
+      const tokensToRemove = [
+        '<|eot_id|>',
+        '<|end_of_text|>',
+        '<|im_end|>',
+        '<|im_start|>',
+        '<|user|>',
+        '<|assistant|>',
+        '<|system|>',
+        '<|endoftext|>',
+        '</s>',
+        '<s>',
+        '[INST]',
+        '[/INST]',
+        '<<SYS>>',
+        '<</SYS>>',
+        '<|start_header_id|>',
+        '<|end_header_id|>'
+      ];
+      
+      let cleanedText = String(text);
+      
+      // Remove exact token matches
+      tokensToRemove.forEach(token => {
+        cleanedText = cleanedText.replace(new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), '');
+      });
+      
+      // Remove any remaining special tokens
+      cleanedText = cleanedText.replace(/<\|[^|]*\|>/g, '');
+      cleanedText = cleanedText.replace(/<[^>]*>/g, '');
+      cleanedText = cleanedText.replace(/\[[^\]]*\]/g, '');
+      
+      // Clean up whitespace
+      cleanedText = cleanedText.replace(/\n\s*\n\s*\n/g, '\n\n');
+      cleanedText = cleanedText.replace(/^\s+|\s+$/g, '');
+      
+      // Remove role prefixes
+      cleanedText = cleanedText.replace(/Assistant:\s*/g, '');
+      cleanedText = cleanedText.replace(/User:\s*/g, '');
+      
+      return cleanedText.trim();
+    };
+
+    // == Speech Synthesis Management ==
+    const SpeechSynthManager = {
+      /** Speaks the given text */
+      speak: (text, messageId) => {
+        // Stop any current speech
+        SpeechSynthManager.stop();
+        
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.9;
+        utterance.pitch = 1;
+        utterance.volume = 1;
+        
+        // Update button state
+        const speakBtn = document.querySelector(`[onclick="speakMessage('${messageId}')"]`);
+        if (speakBtn) {
+          speakBtn.classList.add('speaking');
+          speakBtn.innerHTML = '<i class="fas fa-stop"></i>';
+          speakBtn.title = 'Stop';
+        }
+        
+        AppState.currentSpeech = utterance;
+        AppState.speakingMessageId = messageId;
+        
+        utterance.onend = () => {
+          SpeechSynthManager.reset(messageId);
+        };
+        
+        utterance.onerror = () => {
+          SpeechSynthManager.reset(messageId);
+          Utils.showStatus('Speech synthesis error', 'error');
+        };
+        
+        window.speechSynthesis.speak(utterance);
+      },
+      
+      /** Stops current speech */
+      stop: () => {
+        if (window.speechSynthesis.speaking) {
+          window.speechSynthesis.cancel();
+        }
+        if (AppState.speakingMessageId) {
+          SpeechSynthManager.reset(AppState.speakingMessageId);
+        }
+      },
+      
+      /** Resets button state */
+      reset: (messageId) => {
+        const speakBtn = document.querySelector(`[onclick="speakMessage('${messageId}')"]`);
+        if (speakBtn) {
+          speakBtn.classList.remove('speaking');
+          speakBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+          speakBtn.title = 'Speak';
+        }
+        AppState.currentSpeech = null;
+        AppState.speakingMessageId = null;
+      }
+    };
+
+    // == Message Management ==
+    const MessageManager = {
+      /** Creates and returns a new message object. */
+      createMessage: (sender, content, isMarkdown = true, timestamp = new Date()) => ({
+        id: Utils.generateId(),
+        sender,
+        content,
+        isMarkdown,
+        timestamp
+      }),
+      
+      /** Renders a message object to the chat interface with proper formatting. */
+      renderMessage: (message) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = `message-wrapper ${message.sender === 'user' ? 'user-message-right' : 'assistant-message-box'}`;
+        wrapper.innerHTML = `
+          <div class="message ${message.sender}">
+            <div class="message-avatar">
+              ${message.sender === 'user' ? '<i class="fas fa-user"></i>' : '<i class="fas fa-robot"></i>'}
+            </div>
+            <div class="message-content">
+              <div class="message-bubble">
+                <div id="${message.id}" class="message-text"></div>
+              </div>
+              <div class="message-meta">
+                <span class="message-time">${Utils.formatTime(message.timestamp)}</span>
+                ${message.sender === 'bot' ? MessageManager.renderTools(message.id) : ''}
+              </div>
+            </div>
+          </div>
+        `;
+        
+        elements.chatMessages.appendChild(wrapper);
+        const contentEl = document.getElementById(message.id);
+        
+        if (message.isMarkdown && message.sender === 'bot') {
+          // Convert markdown to HTML
+          const htmlContent = AppState.showdownConverter.makeHtml(message.content);
+          contentEl.innerHTML = htmlContent;
+          
+          // Process code blocks and add copy buttons
+          MessageManager.processCodeBlocks(contentEl);
+          
+          // Highlight code with Prism.js
+          if (window.Prism) {
+            Prism.highlightAllUnder(contentEl);
+          }
+        } else {
+          contentEl.innerHTML = message.isMarkdown ? AppState.showdownConverter.makeHtml(message.content) : message.content;
+        }
+
+        MessageManager.scrollToBottom();
+        AppState.messageHistory.push(message);
+        MessageManager.saveHistory();
+      },
+
+      /** Process code blocks and add copy functionality */
+      processCodeBlocks: (element) => {
+        const codeBlocks = element.querySelectorAll('pre');
+        codeBlocks.forEach((block, index) => {
+          // Wrap in container for positioning
+          const container = document.createElement('div');
+          container.className = 'code-block-container';
+          block.parentNode.insertBefore(container, block);
+          container.appendChild(block);
+          
+          // Add copy button
+          const copyBtn = document.createElement('button');
+          copyBtn.className = 'copy-code-btn';
+          copyBtn.innerHTML = '<i class="fas fa-copy"></i> Copy';
+          copyBtn.onclick = () => {
+            const codeText = block.textContent;
+            Utils.copyToClipboard(codeText, copyBtn);
+          };
+          
+          container.appendChild(copyBtn);
+          
+          // Auto-detect language for better highlighting
+          const code = block.querySelector('code');
+          if (code && !code.className.includes('language-')) {
+            const text = code.textContent;
+            if (text.includes('function') || text.includes('const') || text.includes('let')) {
+              code.className += ' language-javascript';
+            } else if (text.includes('def ') || text.includes('import ')) {
+              code.className += ' language-python';
+            } else if (text.includes('<?php') || text.includes('$')) {
+              code.className += ' language-php';
+            } else if (text.includes('{') && text.includes('color:')) {
+              code.className += ' language-css';
+            } else if (text.includes('<html>') || text.includes('<div>')) {
+              code.className += ' language-html';
+            }
+          }
+        });
+      },
+      
+      /** Renders the tool buttons for a bot message. */
+      renderTools: (messageId) => `
+        <div class="message-tools">
+          <button class="tool-btn" onclick="copyMessage('${messageId}')" title="Copy">
+            <i class="fas fa-copy"></i>
+          </button>
+          <button class="tool-btn" onclick="speakMessage('${messageId}')" title="Speak">
+            <i class="fas fa-volume-up"></i>
+          </button>
+          <button class="tool-btn" onclick="rateMessage(this, '${messageId}', true)" title="Like">
+            <i class="fas fa-thumbs-up"></i>
+          </button>
+          <button class="tool-btn" onclick="rateMessage(this, '${messageId}', false)" title="Dislike">
+            <i class="fas fa-thumbs-down"></i>
+          </button>
+        </div>
+      `,
+      
+      /** Adds a typing indicator to the chat. */
+      showTypingIndicator: () => {
+        const indicator = document.createElement('div');
+        indicator.className = 'typing-indicator-wrapper';
+        indicator.id = 'typingIndicator';
+        indicator.innerHTML = `
+          <div class="typing-indicator-message">
+            <div class="typing-indicator-avatar">
+              <i class="fas fa-robot"></i>
+            </div>
+            <div class="typing-indicator">
+              <div class="typing-dots">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+              </div>
+            </div>
+          </div>
+        `;
+        elements.chatMessages.appendChild(indicator);
+        MessageManager.scrollToBottom();
+      },
+      
+      /** Hides the typing indicator. */
+      hideTypingIndicator: () => {
+        const indicator = document.getElementById('typingIndicator');
+        if (indicator) indicator.remove();
+      },
+      
+      /** Scrolls the chat window to the bottom smoothly. */
+      scrollToBottom: () => {
+        setTimeout(() => {
+          elements.chatMessages.scrollTo({
+            top: elements.chatMessages.scrollHeight,
+            behavior: 'smooth'
+          });
+        }, 100);
+      },
+      
+      /** Saves the message history to session storage. */
+      saveHistory: () => {
+        try {
+          sessionStorage.setItem('chatHistory', JSON.stringify(AppState.messageHistory));
+        } catch (error) {
+          console.warn('Failed to save chat history:', error);
+        }
+      },
+      
+      /** Loads message history from session storage. */
+      loadHistory: () => {
+        try {
+          const saved = sessionStorage.getItem('chatHistory');
+          if (saved) {
+            const history = JSON.parse(saved);
+            if (history.length > 0) {
+              const welcome = elements.chatMessages.querySelector('.welcome-message');
+              if (welcome) welcome.remove();
+            }
+            
+            history.forEach(message => {
+              message.timestamp = new Date(message.timestamp);
+              MessageManager.renderMessage(message);
+            });
+            AppState.messageHistory = history;
+          }
+        } catch (error) {
+          console.warn('Failed to load chat history:', error);
+        }
+      }
+    };
+
+    // == API Communication ==
+    const APIManager = {
+      /** Sends a text message to the server with optional mode. */
+      sendMessage: async (message, mode = 'chat') => {
+        const history = AppState.messageHistory.slice(-10);
+        try {
+          const response = await fetch(`${AppConfig.apiBaseUrl}/chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message, history, mode })
+          });
+          
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          }
+          const data = await response.json();
+          return data.reply || 'No response received.';
+        } catch (error) {
+          console.error('API Error:', error);
+          throw new Error(`Failed to get response: ${error.message}`);
+        }
+      },
+      
+      /** Sends an image file with user context/question to the server. */
+      sendImageWithContext: async (file, userQuestion) => {
+        try {
+          const formData = new FormData();
+          formData.append('image', file);
+          formData.append('question', userQuestion);
+          
+          const response = await fetch(`${AppConfig.apiBaseUrl}/image`, {
+            method: 'POST',
+            body: formData
+          });
+          
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          }
+          const data = await response.json();
+          return data.reply || 'No response received.';
+        } catch (error) {
+          console.error('Image API Error:', error);
+          throw new Error(`Failed to process image: ${error.message}`);
+        }
+      }
+    };
+
+    // == Speech Recognition ==
+    const SpeechManager = {
+      isSupported: () => 'webkitSpeechRecognition' in window,
+      
+      start: () => {
+        if (AppState.isProcessing) return;
+        if (!SpeechManager.isSupported()) {
+          Utils.showStatus('Speech recognition not supported in this browser.', 'error');
+          return;
+        }
+        
+        const SpeechRecognition = window.webkitSpeechRecognition;
+        AppState.recognition = new SpeechRecognition();
+        
+        AppState.recognition.continuous = false;
+        AppState.recognition.interimResults = false;
+        AppState.recognition.lang = 'en-US';
+        
+        AppState.recognition.onstart = () => {
+          AppState.isRecording = true;
+          elements.micButton.classList.add('recording');
+          Utils.showStatus('Listening...', 'info');
+        };
+        
+        AppState.recognition.onresult = (event) => {
+          const transcript = Array.from(event.results).map(result => result[0].transcript).join('');
+          elements.userInput.value = transcript;
+          autoResize(elements.userInput);
+          sendMessage();
+        };
+        
+        AppState.recognition.onerror = (event) => {
+          Utils.showStatus(`Speech recognition error: ${event.error}`, 'error');
+          AppState.isRecording = false;
+          elements.micButton.classList.remove('recording');
+        };
+        
+        AppState.recognition.onend = () => {
+          AppState.isRecording = false;
+          elements.micButton.classList.remove('recording');
+        };
+        
+        AppState.recognition.start();
+      },
+      
+      stop: () => {
+        if (AppState.recognition) {
+          AppState.recognition.stop();
+        }
+      }
+    };
+
+    // == File Attachment Management ==
+    function clearAttachedFile() {
+      AppState.attachedFile = null;
+      AppState.attachedFileName = null;
+      elements.imageInput.value = '';
+      
+      // Reset attach button appearance
+      const attachBtn = document.querySelector('[onclick="triggerImageUpload()"]');
+      attachBtn.style.background = '';
+      attachBtn.innerHTML = '<i class="fas fa-paperclip"></i>';
+      attachBtn.title = 'Attach File';
+      
+      // Reset placeholder
+      elements.userInput.placeholder = 'Type your message here...';
+      
+      // Hide clear button if it exists
+      const clearBtn = document.getElementById('clearAttachmentBtn');
+      if (clearBtn) clearBtn.style.display = 'none';
+    }
+    
+    // == UI Event Handlers ==
+    /** Resizes the textarea based on content. */
+    function autoResize(textarea) {
+      textarea.style.height = 'auto';
+      textarea.style.height = `${Math.min(textarea.scrollHeight, 120)}px`;
+    }
+
+    /** Handles the 'Enter' key press for sending messages. */
+    function handleKeyDown(event) {
+      if (event.key === 'Enter' && !event.shiftKey && !AppState.isProcessing) {
+        event.preventDefault();
+        sendMessage();
+      }
+    }
+
+    /** Toggles between light and dark themes. */
+    function toggleTheme() {
+      const isLight = document.body.classList.contains('light');
+      AppState.currentTheme = isLight ? 'dark' : 'light';
+      document.body.classList.toggle('light', !isLight);
+      document.body.classList.toggle('dark', isLight);
+      localStorage.setItem('theme', AppState.currentTheme);
+      
+      elements.themeIcon.classList.toggle('fa-sun', !isLight);
+      elements.themeIcon.classList.toggle('fa-moon', isLight);
+      elements.themeText.textContent = isLight ? 'Light Mode' : 'Dark Mode';
+    }
+
+    /** Clears the chat history with confirmation. */
+    function clearChat() {
+      if (AppState.isProcessing) return;
+      const confirmed = confirm("Are you sure you want to clear the chat history?");
+      if (confirmed) {
+        // Stop any current speech
+        SpeechSynthManager.stop();
+        
+        // Clear attached file
+        clearAttachedFile();
+        
+        sessionStorage.removeItem('chatHistory');
+        AppState.messageHistory = [];
+        elements.chatMessages.innerHTML = `
+          <div class="welcome-message">
+            <h2>Welcome to IndiAI</h2>
+            <p>Your intelligent assistant is ready to help. Ask me anything!</p>
+          </div>
+        `;
+        Utils.showStatus('Chat cleared!', 'success');
+      }
+    }
+    
+    /** Triggers the hidden file input. */
+    function triggerImageUpload() {
+      if (AppState.isProcessing) return;
+      elements.imageInput.click();
+    }
+    
+    /** UPDATED: Handles the image upload event - just attach, not process */
+    async function handleImageUpload(event) {
+      const files = event.target.files;
+      if (!files || files.length === 0) return;
+
+      for (let file of files) {
+        // Validate file type - accept all file types now
+        if (file.size > 50 * 1024 * 1024) { // 50MB limit
+          Utils.showStatus(`File "${file.name}" is too large (max 50MB)`, 'error');
+          continue;
+        }
+
+        // Add file to attachments
+        AppState.attachedFiles.push(file);
+        updateAttachmentsDisplay();
+        Utils.showStatus(`✓ "${file.name}" attached`, 'success');
+      }
+
+      // Clear input
+      elements.imageInput.value = '';
+    }
+
+    function getFileIcon(filename) {
+      const ext = filename.split('.').pop().toLowerCase();
+      const iconMap = {
+        'pdf': 'fa-file-pdf',
+        'docx': 'fa-file-word',
+        'doc': 'fa-file-word',
+        'xlsx': 'fa-file-excel',
+        'xls': 'fa-file-excel',
+        'pptx': 'fa-file-powerpoint',
+        'ppt': 'fa-file-powerpoint',
+        'jpg': 'fa-image',
+        'jpeg': 'fa-image',
+        'png': 'fa-image',
+        'gif': 'fa-image',
+        'txt': 'fa-file-text',
+        'csv': 'fa-file-csv',
+        'json': 'fa-file-code',
+        'xml': 'fa-file-code',
+        'html': 'fa-file-code'
+      };
+      return iconMap[ext] || 'fa-file';
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return Math.round((bytes / Math.pow(k, i)) * 10) / 10 + ' ' + sizes[i];
+    }
+
+    function updateAttachmentsDisplay() {
+      elements.attachmentsArea.innerHTML = '';
+      
+      AppState.attachedFiles.forEach((file, index) => {
+        const chip = document.createElement('div');
+        chip.className = 'attachment-chip';
+        chip.innerHTML = `
+          <span class="attachment-chip-icon">
+            <i class="fas ${getFileIcon(file.name)}"></i>
+          </span>
+          <span class="attachment-chip-name" title="${file.name}">
+            ${file.name}
+          </span>
+          <button class="attachment-chip-remove" onclick="removeAttachment(${index})" type="button">
+            ✕
+          </button>
+        `;
+        elements.attachmentsArea.appendChild(chip);
+      });
+    }
+
+    function removeAttachment(index) {
+      AppState.attachedFiles.splice(index, 1);
+      updateAttachmentsDisplay();
+      Utils.showStatus('File removed', 'info');
+    }
+
+    /** Auto-detect mode based on user message content */
+    function detectMode(message) {
+      const lowerMsg = message.toLowerCase();
+      
+      // Code Assistant - if message contains code-related keywords
+      if (
+        lowerMsg.includes('code') || lowerMsg.includes('debug') || lowerMsg.includes('error') ||
+        lowerMsg.includes('function') || lowerMsg.includes('bug') || lowerMsg.includes('fix') ||
+        lowerMsg.includes('python') || lowerMsg.includes('javascript') || lowerMsg.includes('java') ||
+        lowerMsg.includes('sql') || lowerMsg.includes('html') || lowerMsg.includes('css') ||
+        lowerMsg.includes('exception') || lowerMsg.includes('traceback') || lowerMsg.includes('syntax') ||
+        lowerMsg.includes('algorithm') || lowerMsg.includes('class') || lowerMsg.includes('variable') ||
+        lowerMsg.includes('loop') || lowerMsg.includes('import') || lowerMsg.includes('require')
+      ) {
+        return 'code_assistant';
+      }
+      
+      // Document Analysis - if message mentions documents or has analysis keywords
+      if (
+        lowerMsg.includes('document') || lowerMsg.includes('summarize') || lowerMsg.includes('analyze') ||
+        lowerMsg.includes('extract') || lowerMsg.includes('content') || lowerMsg.includes('summary') ||
+        lowerMsg.includes('document') || lowerMsg.includes('file') || lowerMsg.includes('pdf') ||
+        lowerMsg.includes('word') || lowerMsg.includes('excel') || lowerMsg.includes('data') ||
+        lowerMsg.includes('table') || lowerMsg.includes('information') || lowerMsg.includes('report')
+      ) {
+        return 'document_analysis';
+      }
+      
+      // Image OCR - if message mentions images or screenshots
+      if (
+        lowerMsg.includes('image') || lowerMsg.includes('photo') || lowerMsg.includes('screenshot') ||
+        lowerMsg.includes('picture') || lowerMsg.includes('ocr') || lowerMsg.includes('scan') ||
+        lowerMsg.includes('text') && lowerMsg.includes('image')
+      ) {
+        return 'image_ocr';
+      }
+      
+      // Default to chat
+      return 'chat';
+    }
+
+    /** Update the mode badge UI */
+    function updateModeBadge(mode, isAuto = true) {
+      const badge = document.getElementById('modeBadge');
+      const modeIcon = document.getElementById('modeIcon');
+      const modeLabel = document.getElementById('modeLabel');
+      
+      const modes = {
+        'chat': { icon: 'fa-comment', label: 'Chat' },
+        'code_assistant': { icon: 'fa-code', label: 'Code' },
+        'document_analysis': { icon: 'fa-file-alt', label: 'Doc' },
+        'image_ocr': { icon: 'fa-image', label: 'OCR' }
+      };
+      
+      const modeData = modes[mode] || modes['chat'];
+      
+      // Update icon class
+      modeIcon.className = `fas ${modeData.icon} text-base`;
+      modeLabel.textContent = isAuto ? 'Auto' : modeData.label;
+    }
+
+    /** Set manual mode and disable auto-detection for next message */
+    function setManualMode(mode) {
+      AppState.currentMode = mode;
+      AppState.autoMode = false;
+      updateModeBadge(mode, false);
+      
+      // Close dropdown smoothly with slide up animation
+      const dropdown = document.getElementById('modeDropdown');
+      const chevron = document.getElementById('chevronIcon');
+      dropdown.classList.add('opacity-0', 'translate-y-[-10px]');
+      dropdown.classList.remove('opacity-100', 'translate-y-0');
+      chevron.style.transform = 'rotate(0deg)';
+      
+      setTimeout(() => {
+        dropdown.classList.add('hidden');
+      }, 300);
+      
+      // Re-enable auto mode after message is sent
+      setTimeout(() => {
+        AppState.autoMode = true;
+      }, 2000);
+    }
+
+    /** Toggle dropdown visibility with smooth downward slide animation */
+    function toggleModeDropdown() {
+      const dropdown = document.getElementById('modeDropdown');
+      const chevron = document.getElementById('chevronIcon');
+      
+      const isHidden = dropdown.classList.contains('hidden');
+      
+      if (isHidden) {
+        // Show dropdown - slide down
+        dropdown.classList.remove('hidden');
+        setTimeout(() => {
+          dropdown.classList.remove('opacity-0', 'translate-y-[-10px]');
+          dropdown.classList.add('opacity-100', 'translate-y-0');
+          chevron.style.transform = 'rotate(180deg)';
+        }, 10);
+      } else {
+        // Hide dropdown - slide up
+        dropdown.classList.add('opacity-0', 'translate-y-[-10px]');
+        dropdown.classList.remove('opacity-100', 'translate-y-0');
+        chevron.style.transform = 'rotate(0deg)';
+        setTimeout(() => {
+          dropdown.classList.add('hidden');
+        }, 300);
+      }
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      const modeBadge = document.getElementById('modeBadge');
+      const modeDropdown = document.getElementById('modeDropdown');
+      
+      if (!modeBadge?.contains(e.target) && !modeDropdown?.contains(e.target)) {
+        if (!modeDropdown?.classList.contains('hidden')) {
+          modeDropdown.classList.add('opacity-0', 'translate-y-[-10px]');
+          modeDropdown.classList.remove('opacity-100', 'translate-y-0');
+          setTimeout(() => {
+            modeDropdown.classList.add('hidden');
+            document.getElementById('chevronIcon').style.transform = 'rotate(0deg)';
+          }, 300);
+        }
+      }
+    });
+
+    /** UPDATED: Handles sending a text message with optional file attachments */
+    async function sendMessage() {
+      const message = elements.userInput.value.trim();
+      if (!message && AppState.attachedFiles.length === 0) return;
+      if (AppState.isProcessing) return;
+
+      // Auto-detect mode if enabled
+      if (AppState.autoMode && message) {
+        AppState.currentMode = detectMode(message);
+        updateModeBadge(AppState.currentMode, true);
+      }
+
+      // Check if there are attached files
+      if (AppState.attachedFiles.length > 0) {
+        // Display user message
+        if (message) {
+          const userMessage = MessageManager.createMessage('user', message, false);
+          MessageManager.renderMessage(userMessage);
+        }
+        
+        // Show files being processed
+        const filesText = AppState.attachedFiles.map(f => `• ${f.name}`).join('\n');
+        const userMessage = MessageManager.createMessage('user', `📎 Files attached:\n${filesText}`, true);
+        MessageManager.renderMessage(userMessage);
+        
+        elements.userInput.value = '';
+        elements.userInput.style.height = 'auto';
+        
+        Utils.setProcessingState(true);
+        MessageManager.showTypingIndicator();
+
+        try {
+          // Send each file with the user's question as context
+          let combinedReply = '';
+          
+          for (const file of AppState.attachedFiles) {
+            const botReply = await APIManager.sendImageWithContext(file, message || `Analyze this ${file.name}`);
+            combinedReply += (combinedReply ? '\n\n---\n\n' : '') + botReply;
+          }
+          
+          MessageManager.hideTypingIndicator();
+          
+          const cleanedReply = cleanAIResponse(combinedReply);
+          const botMessage = MessageManager.createMessage('bot', cleanedReply, true);
+          MessageManager.renderMessage(botMessage);
+          
+        } catch (error) {
+          MessageManager.hideTypingIndicator();
+          MessageManager.renderMessage(MessageManager.createMessage('bot', `❌ Error: ${error.message}`, false));
+        } finally {
+          Utils.setProcessingState(false);
+          // Clear attached files after processing
+          AppState.attachedFiles = [];
+          updateAttachmentsDisplay();
+        }
+      } else {
+        // Normal text message (existing functionality)
+        if (!message) return;
+        
+        const userMessage = MessageManager.createMessage('user', message, false);
+        MessageManager.renderMessage(userMessage);
+        elements.userInput.value = '';
+        elements.userInput.style.height = 'auto';
+        
+        Utils.setProcessingState(true);
+        MessageManager.showTypingIndicator();
+
+        try {
+          // Use the auto-detected or manually selected mode
+          const botReply = await APIManager.sendMessage(message, AppState.currentMode);
+          MessageManager.hideTypingIndicator();
+          const cleanedReply = cleanAIResponse(botReply);
+          const botMessage = MessageManager.createMessage('bot', cleanedReply, true);
+          MessageManager.renderMessage(botMessage);
+        } catch (error) {
+          MessageManager.hideTypingIndicator();
+          MessageManager.renderMessage(MessageManager.createMessage('bot', `❌ Error: ${error.message}`, false));
+        } finally {
+          Utils.setProcessingState(false);
+        }
+      }
+    }
+
+    /** Toggles speech recognition. */
+    function toggleSpeechRecognition() {
+      if (AppState.isRecording) {
+        SpeechManager.stop();
+      } else {
+        SpeechManager.start();
+      }
+    }
+
+    /** Copies a message's text to the clipboard. */
+    function copyMessage(messageId) {
+      const messageEl = document.getElementById(messageId);
+      if (messageEl) {
+        const textContent = messageEl.textContent || messageEl.innerText;
+        Utils.copyToClipboard(textContent, event.target);
+      }
+    }
+
+    /** Uses SpeechSynthesis to speak a message or stop current speech. */
+    function speakMessage(messageId) {
+      const messageEl = document.getElementById(messageId);
+      if (!messageEl) return;
+      
+      // If this message is currently speaking, stop it
+      if (AppState.speakingMessageId === messageId) {
+        SpeechSynthManager.stop();
+        return;
+      }
+      
+      // If another message is speaking, stop it first
+      if (AppState.speakingMessageId) {
+        SpeechSynthManager.stop();
+      }
+      
+      const text = messageEl.textContent || messageEl.innerText;
+      SpeechSynthManager.speak(text, messageId);
+    }
+    
+    /** Handles user feedback for a message. */
+    function rateMessage(button, messageId, liked) {
+      const tools = button.parentElement;
+      tools.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+      button.classList.add('active');
+
+      const feedback = liked ? '👍 Good response' : '👎 Bad response';
+      console.log(`Feedback for message ${messageId}: ${feedback}`);
+      
+      Utils.showStatus(`Thanks for the feedback! ${liked ? '👍' : '👎'}`, 'success');
+    }
+
+    // == Initialization ==
+    document.addEventListener('DOMContentLoaded', () => {
+      // Initialize Showdown safely
+      initializeShowdown();
+      
+      // Initialize mode badge
+      updateModeBadge('chat', true);
+      
+      // Setup dropdown toggle
+      const modeBadge = document.getElementById('modeBadge');
+      if (modeBadge) {
+        modeBadge.addEventListener('click', toggleModeDropdown);
+      }
+      
+      // Apply theme on load
+      if (AppState.currentTheme === 'light') {
+        document.body.classList.add('light');
+        elements.themeIcon.classList.remove('fa-sun');
+        elements.themeIcon.classList.add('fa-moon');
+        elements.themeText.textContent = 'Dark Mode';
+      }
+      MessageManager.loadHistory();
+      
+      // Request mic access on page load
+      if (SpeechManager.isSupported()) {
+        navigator.mediaDevices.getUserMedia({ audio: true })
+          .then(() => console.log('Mic access granted.'))
+          .catch(err => console.warn('Mic access denied:', err));
+      }
+
+      // Auto-focus on input field
+      elements.userInput.focus();
+    });
+</script>
+</body>
+</html>
