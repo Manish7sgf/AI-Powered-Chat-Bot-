@@ -75,13 +75,8 @@ class OCRService:
             
             # Word documents (.doc)
             elif filename.endswith('.doc'):
-                try:
-                    text = OCRService._extract_docx(file_obj)
-                    file_type = "word"
-                except:
-                    # Fallback: read as text
-                    text = OCRService._extract_text(file_obj)
-                    file_type = "document"
+                text = OCRService._extract_doc(file_obj)
+                file_type = "word"
             
             # Excel spreadsheets
             elif filename.endswith(('.xlsx', '.xls')) and HAS_OPENPYXL:
@@ -234,7 +229,98 @@ class OCRService:
         except Exception as e:
             logger.error(f"Word document extraction failed: {e}")
             return ""
-    
+
+    @staticmethod
+    def _extract_doc(file_obj) -> str:
+        """
+        Extract text from legacy Word 97-2003 (.doc) binary files.
+        Uses olefile WordDocument stream parsing + UTF-16LE / ASCII text extraction.
+        """
+        try:
+            file_obj.seek(0)
+            data = file_obj.read()
+            if not data:
+                return ""
+
+            # 1. Try reading as docx in case it's actually a docx with .doc extension
+            if HAS_DOCX:
+                try:
+                    file_obj.seek(0)
+                    doc = Document(file_obj)
+                    parts = [p.text for p in doc.paragraphs if p.text.strip()]
+                    if parts:
+                        return "\n\n".join(parts)
+                except Exception:
+                    pass
+
+            text_chunks = []
+
+            # 2. Extract from OLE WordDocument stream if olefile is available
+            try:
+                import olefile
+                ole = olefile.OleFileIO(io.BytesIO(data))
+                if ole.exists('WordDocument'):
+                    stream = ole.openstream('WordDocument').read()
+                    # Word stores text as Unicode (UTF-16LE) or 8-bit text
+                    u_matches = re.findall(b'(?:[\x20-\x7E\t\r\n]\x00){3,}', stream)
+                    for m in u_matches:
+                        try:
+                            s = m.decode('utf-16le', errors='ignore').strip()
+                            if len(s) > 2:
+                                text_chunks.append(s)
+                        except Exception:
+                            pass
+
+                    a_matches = re.findall(b'[\x20-\x7E\t\r\n]{4,}', stream)
+                    for m in a_matches:
+                        try:
+                            s = m.decode('latin1', errors='ignore').strip()
+                            if len(s) > 2:
+                                text_chunks.append(s)
+                        except Exception:
+                            pass
+                ole.close()
+            except Exception as e:
+                logger.debug(f"OLE extraction fallback: {e}")
+
+            # 3. Raw binary string recovery if chunks are sparse
+            if len(text_chunks) < 3:
+                u_matches = re.findall(b'(?:[\x20-\x7E\t\r\n]\x00){3,}', data)
+                for m in u_matches:
+                    try:
+                        s = m.decode('utf-16le', errors='ignore').strip()
+                        if len(s) > 2 and s not in text_chunks:
+                            text_chunks.append(s)
+                    except Exception:
+                        pass
+
+                a_matches = re.findall(b'[\x20-\x7E\t\r\n]{4,}', data)
+                for m in a_matches:
+                    try:
+                        s = m.decode('latin1', errors='ignore').strip()
+                        if len(s) > 2 and s not in text_chunks:
+                            text_chunks.append(s)
+                    except Exception:
+                        pass
+
+            # Filter and deduplicate
+            filtered = []
+            seen = set()
+            for chunk in text_chunks:
+                c = chunk.strip()
+                if c and c not in seen and len(c) > 1:
+                    # Skip common Word internal metadata strings
+                    if c in {'Normal', 'Default Paragraph Font', 'Table Grid', 'Times New Roman', 'Arial', 'Calibri'}:
+                        continue
+                    seen.add(c)
+                    filtered.append(c)
+
+            return "\n\n".join(filtered)
+
+        except Exception as e:
+            logger.error(f".doc extraction failed: {e}")
+            return ""
+
     @staticmethod
     def _extract_excel(file_obj) -> str:
         """Extract text from Excel (.xlsx, .xls) files."""

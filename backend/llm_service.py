@@ -18,7 +18,7 @@ class LLMConfig:
     LLAMAFILE_PORT = 8080
     MODEL_TIMEOUT = 300  # seconds
     STARTUP_TIMEOUT = 60
-    DEFAULT_MAX_TOKENS = 512
+    DEFAULT_MAX_TOKENS = 2048
     DEFAULT_TEMPERATURE = 0.7
 
 
@@ -208,7 +208,8 @@ Be direct and technical but explain concepts thoroughly. Always consider edge ca
                 "prompt": full_prompt,
                 "temperature": temperature,
                 "n_predict": int(max_tokens),
-                "stop": ["User:", "Assistant:"]
+                "stop": ["User:", "Assistant:", "<|eot_id|>", "<|end_of_text|>"],
+                "stream": bool(stream)
             }
             
             start_time = datetime.now()
@@ -298,6 +299,66 @@ Be direct and technical but explain concepts thoroughly. Always consider edge ca
         self.last_query_time = elapsed
         logger.info(f"📊 Query completed in {elapsed:.2f}s")
     
+    def stream_iterator(
+        self,
+        prompt: str,
+        mode: str = "chat",
+        max_tokens: int = None,
+        temperature: float = None
+    ):
+        """
+        Stream tokens directly as an iterator for real-time frontend streaming.
+        """
+        max_tokens = max_tokens or LLMConfig.DEFAULT_MAX_TOKENS
+        temperature = temperature or LLMConfig.DEFAULT_TEMPERATURE
+        system_prompt = self.SYSTEM_PROMPTS.get(mode, self.SYSTEM_PROMPTS["chat"])
+        full_prompt = f"{system_prompt}\n\n{prompt}"
+
+        if not self.is_llamafile_running():
+            logger.warning("Server not running, attempting restart...")
+            if not self.start():
+                yield "⚠️ Model server is not running and could not be started."
+                return
+
+        payload = {
+            "prompt": full_prompt,
+            "temperature": temperature,
+            "n_predict": int(max_tokens),
+            "stop": ["User:", "Assistant:", "<|eot_id|>", "<|end_of_text|>"],
+            "stream": True
+        }
+
+        try:
+            with requests.post(
+                f"http://127.0.0.1:{LLMConfig.LLAMAFILE_PORT}/completion",
+                json=payload,
+                timeout=LLMConfig.MODEL_TIMEOUT,
+                stream=True
+            ) as response:
+                response.raise_for_status()
+                for line in response.iter_lines(decode_unicode=True):
+                    if not line:
+                        continue
+                    if line.startswith("data:"):
+                        line = line[5:].strip()
+                    if line.strip() in ("[DONE]", '{"done":true}', '{"done": true}'):
+                        break
+                    try:
+                        chunk = json.loads(line)
+                        text = chunk.get("content", "") or chunk.get("token", "")
+                        if chunk.get("stop", False):
+                            if text:
+                                yield text
+                            break
+                    except json.JSONDecodeError:
+                        text = line
+                    if text:
+                        yield text
+
+        except Exception as e:
+            logger.exception(f"Stream iterator failed: {e}")
+            yield f"\n\n❌ Streaming error: {str(e)[:80]}"
+
     def get_stats(self):
         """Get service statistics."""
         return {
